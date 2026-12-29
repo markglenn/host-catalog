@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Checks the apps. Needs Python with PyYAML, and Docker with Compose.
+
+    ./check.py                 every app
+    ./check.py gitea memos     only these
+    ./check.py --offline       without asking registries for the images
+"""
+
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import yaml
+
+APPS = Path(__file__).resolve().parent / "apps"
+PLATFORMS = {"linux/amd64", "linux/arm64"}
+VARIABLES = {
+    "APP_BIND": "127.0.0.1",
+    "APP_PORT": "3000",
+    "APP_TIMEZONE": "Etc/UTC",
+    "APP_UID": "1000",
+    "APP_GID": "1000",
+    "APP_PASSWORD": "password",
+    "APP_SECRET": "secret",
+}
+KEYS = {
+    "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
+    "port", "note", "login", "environment", "screenshots", "categories", "folders",
+    "major_steps", "requires_host",
+}  # fmt: skip
+# These give an app control of the machine, or let it out of its container
+REFUSED = [
+    "build", "privileged", "cap_add", "devices", "network_mode", "pid", "ipc", "userns_mode",
+    "security_opt", "env_file", "extends", "container_name", "volumes_from", "cgroup_parent",
+]  # fmt: skip
+
+
+def webp_size(data):
+    kind = data[12:16]
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return None
+    if kind == b"VP8 ":
+        width, height = struct.unpack("<HH", data[26:30])
+        return width & 0x3FFF, height & 0x3FFF
+    if kind == b"VP8L":
+        bits = struct.unpack("<I", data[21:25])[0]
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if kind == b"VP8X":
+        return tuple(int.from_bytes(data[i : i + 3], "little") + 1 for i in (24, 27))
+    return None
+
+
+def check_manifest(app, path):
+    if not isinstance(app, dict):
+        yield "app.yml isn't a map"
+        return
+    if app.get("id") != path.name or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", path.name):
+        yield "id must be lowercase letters, digits and dashes, and match the folder"
+    for key in ["name", "version", "tagline", "description", "website", "changes_url"]:
+        if not isinstance(app.get(key), str) or not app[key]:
+            yield f"{key} must be a text, in quotes if it is a number"
+    for key in ["website", "changes_url", "setup_url"]:
+        if key in app and not str(app[key]).startswith("https://"):
+            yield f"{key} must start with https://"
+    if not isinstance(app.get("port"), int) or not 1024 <= app["port"] <= 65535:
+        yield "port must be from 1024 to 65535"
+    if unknown := app.keys() - KEYS:
+        yield f"unknown: {', '.join(sorted(unknown))}"
+    if "requires_host" in app and not re.fullmatch(r"\d+\.\d+\.\d+", str(app["requires_host"])):
+        yield 'requires_host must be a version, such as "0.2.0"'
+
+    screenshots = app.get("screenshots") or []
+    if not screenshots:
+        yield "needs at least one screenshot"
+    for screenshot in screenshots:
+        file = path / str(screenshot.get("file"))
+        if not re.fullmatch(r"[\w-]+\.webp", file.name) or not file.is_file():
+            yield f"{file.name} must be a .webp file next to app.yml"
+            continue
+        if not screenshot.get("text"):
+            yield f"{file.name} needs a text that says what it shows"
+        if file.stat().st_size > 300_000:
+            yield f"{file.name} is larger than 300 KB"
+        if webp_size(file.read_bytes()) != (1280, 800):
+            yield f"{file.name} must be 1280 by 800"
+
+    listed = {"app.yml", "docker-compose.yml"} | {s.get("file") for s in screenshots}
+    if extra := {file.name for file in path.iterdir()} - listed:
+        yield f"files that nothing uses: {', '.join(sorted(extra))}"
+
+
+def check_service(name, service):
+    for key in REFUSED:
+        if key in service:
+            yield f"{name} can't use {key}"
+    image = service.get("image", "")
+    tag = image.rsplit("/", 1)[-1].partition(":")[2]
+    if not re.search(r"\d", tag):
+        yield f"{name} needs an image with the tag of a version, and not {image}"
+    if service.get("restart") != "unless-stopped":
+        yield f"{name} needs restart: unless-stopped"
+    if not (service.get("labels") or {}).get("host.name"):
+        yield f"{name} needs the label host.name"
+    for port in service.get("ports") or []:
+        if not str(port).startswith("${APP_BIND}:"):
+            yield f"{name} must open its ports on ${{APP_BIND}}"
+    for volume in service.get("volumes") or []:
+        source = volume.get("source", "") if isinstance(volume, dict) else volume.split(":")[0]
+        if not re.fullmatch(r"[a-z0-9][\w-]*", source):
+            yield f"{name} must keep its data in a named volume, and not in {source}"
+
+
+def check_compose(path):
+    file = path / "docker-compose.yml"
+    if not file.is_file():
+        yield "has no docker-compose.yml"
+        return
+    services = (yaml.safe_load(file.read_text()) or {}).get("services") or {}
+    if "server" not in services:
+        yield "needs a service named server, which is the one that is opened"
+    ports = [str(port) for port in services.get("server", {}).get("ports") or []]
+    if not any(port.startswith("${APP_BIND}:${APP_PORT}:") for port in ports):
+        yield "server must have the port ${APP_BIND}:${APP_PORT}:…"
+    for name, service in services.items():
+        yield from check_service(name, service)
+
+    # Only with these variables, so others are seen as missing
+    env = {key: os.environ[key] for key in ["PATH", "HOME"] if key in os.environ}
+    result = subprocess.run(
+        ["docker", "compose", "--project-name", "check", "--file", file, "config", "--quiet"],
+        env=env | VARIABLES, capture_output=True, text=True,
+    )  # fmt: skip
+    if result.returncode or "is not set" in result.stderr:
+        yield f"Compose says: {result.stderr.strip()}"
+
+
+def check_image(image):
+    command = ["docker", "buildx", "imagetools", "inspect", image, "--format", "{{json .Manifest}}"]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode:
+        yield f"{image} can't be found: {result.stderr.strip()}"
+        return
+    platforms = {
+        f"{m['platform']['os']}/{m['platform']['architecture']}"
+        for m in json.loads(result.stdout).get("manifests", [])
+    }
+    if missing := PLATFORMS - platforms:
+        yield f"{image} isn't there for {', '.join(sorted(missing))}"
+
+
+def check(path, offline):
+    try:
+        problems = list(check_manifest(yaml.safe_load((path / "app.yml").read_text()), path))
+        problems += check_compose(path)
+        if not offline and not problems:
+            services = yaml.safe_load((path / "docker-compose.yml").read_text())["services"]
+            for image in sorted({service["image"] for service in services.values()}):
+                problems += check_image(image)
+        return problems
+    except (OSError, yaml.YAMLError, AttributeError, TypeError) as error:
+        return [str(error)]
+
+
+def main():
+    args = sys.argv[1:]
+    offline = "--offline" in args
+    names = [arg for arg in args if not arg.startswith("-")]
+    paths = [APPS / name for name in names] or sorted(p for p in APPS.iterdir() if p.is_dir())
+
+    with ThreadPoolExecutor(4) as pool:
+        results = list(zip(paths, pool.map(lambda path: check(path, offline), paths)))
+    for path, problems in results:
+        print(f"{'FAILED' if problems else 'ok':7}{path.name}")
+        for problem in problems:
+            print(f"         {problem}")
+    if yaml.safe_load((APPS.parent / "catalog.yml").read_text()) != {"format": 1}:
+        sys.exit("catalog.yml must have format: 1")
+    sys.exit(any(problems for _path, problems in results))
+
+
+main()

@@ -1,0 +1,86 @@
+# Host catalog
+
+The apps in the store of [Host](https://github.com/markglenn/host), a web dashboard for the Docker containers on a home server.
+
+Host downloads this repository once a day. What is merged into `main` is offered to everyone who uses Host, without a new version of it. Installed apps are only updated when their user chooses to.
+
+## An app
+
+Each folder in `apps` is an app, and is named after its id:
+
+```text
+apps/miniflux/
+├── app.yml               what the store shows
+├── docker-compose.yml    what runs
+└── home.webp             a screenshot
+```
+
+### app.yml
+
+Needed for every app:
+
+  * `id`: the name of the folder
+  * `name`, `tagline`, `description` and `website`
+  * `version`: that of the image, in quotes
+  * `changes_url`: its release notes
+  * `port`: the one to open it on, from 1024 to 65535. The next free one is used when it is taken
+  * `screenshots`: a list with the `file`, and a `text` that says what it shows. They are `.webp` files of 1280 by 800. Make them yourself with made-up content
+
+Optional:
+
+  * `login`: the `username` and `password` to show, such as `admin` and `${APP_PASSWORD}`
+  * `environment`: describes variables, see below
+  * `categories`: a list
+  * `note`: something to know before installing it
+  * `setup_url`: instructions
+  * `major_steps: true`: for an app that can't skip a major version
+  * `requires_host`: the oldest version of Host that it works with, such as `"0.2.0"`. Older ones show the app, but ask to update Host first. Set this when an app uses something that was added to Host later
+
+### docker-compose.yml
+
+Host sets these variables:
+
+  * `APP_BIND` and `APP_PORT`: the address and port to publish the web page on
+  * `APP_TIMEZONE`: the timezone of the machine
+  * `APP_UID` and `APP_GID`: the user that Host runs as
+  * `APP_PASSWORD` and `APP_SECRET`: generated for each app, and the same when it is installed again
+
+And these are the rules:
+
+  * The service that is opened is named `server`, with the port `"${APP_BIND}:${APP_PORT}:…"`
+  * Images have the tag of a version, and are there for both amd64 and arm64
+  * Data is in named volumes, so it can be kept when the app is uninstalled
+  * Each service has `restart: unless-stopped` and the label `host.name`. One that isn't for the home screen, such as a database, also has `host.helper: "true"`
+  * Nothing that gives an app control of the machine, such as `privileged` or the socket of Docker
+
+Don't raise the major version of a database. Most can't read the data of an older one.
+
+### Variables
+
+The page of an app asks for the variables under `environment` in the Compose file. Those with `APP_PORT`, `APP_BIND` or `APP_SECRET` in them can't be changed, and neither can those of a `host.helper`.
+
+The `environment` in `app.yml` describes them by their name. One that isn't in the Compose file is offered as well, and set for `server`. Each can have:
+
+  * `description`: what it is for
+  * `example`: a value to show, when it isn't in the Compose file
+  * `secret: true`: hides what is typed. This isn't needed for `APP_PASSWORD`
+  * `username: true`: this is the username of `login`
+  * `managed`: why it can't be changed
+
+## Try and check it
+
+Start Host with your copy of this repository, which it then reads every time:
+
+```sh
+CATALOG_PATH=../host-catalog mix phx.server
+```
+
+Install the app, use it, and update it from the version before. Then run the checks, which also run for every pull request:
+
+```sh
+./check.py
+```
+
+## License
+
+The files in this repository are under the MIT license. The apps have licenses of their own.

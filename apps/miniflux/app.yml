@@ -1,0 +1,21 @@
+id: miniflux
+name: Miniflux
+version: "2.3.7"
+tagline: A fast and simple feed reader
+description: >-
+  Follow blogs and news sites in one place, without ads or trackers. Runs with
+  its own PostgreSQL database.
+website: https://miniflux.app
+changes_url: https://github.com/miniflux/v2/releases
+port: 8080
+login:
+  username: admin
+  password: ${APP_PASSWORD}
+environment:
+  ADMIN_USERNAME: {username: true, description: The username to sign in with.}
+  ADMIN_PASSWORD: {description: The password to sign in with.}
+  CREATE_ADMIN: {managed: Makes the account that you sign in with}
+  RUN_MIGRATIONS: {managed: Prepares the database}
+screenshots:
+  - {file: home.webp, text: "The unread articles of all feeds"}
+  - {file: article.webp, text: "An article, without anything around it"}
