@@ -1,0 +1,62 @@
+# Based on https://github.com/nextcloud/docker/blob/d4b0e03ac41ab20b301cbe0377d34333def83434/.examples/docker-compose/insecure/postgres/apache/compose.yaml
+services:
+  server:
+    image: nextcloud:35.0.4-apache
+    restart: unless-stopped
+    # The official file has a second container for the background jobs. That one wouldn't
+    # have the folder that a user picks for the files, so they run in this one
+    entrypoint: ["sh", "-c", "busybox crond -f -L /dev/stdout & exec /entrypoint.sh apache2-foreground"]
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${APP_SECRET}
+      REDIS_HOST: redis
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: ${APP_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: "*"
+    ports:
+      - "${APP_BIND}:${APP_PORT}:80"
+    volumes:
+      - nextcloud:/var/www/html
+      - files:/var/www/html/data
+    labels:
+      host.name: Nextcloud
+
+  database:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: ${APP_SECRET}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username", "nextcloud"]
+      interval: 5s
+      start_period: 30s
+    labels:
+      host.name: Nextcloud database
+      host.helper: "true"
+
+  redis:
+    image: valkey/valkey:9.2.2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG || exit 1"]
+      interval: 5s
+      start_period: 30s
+    labels:
+      host.name: Nextcloud cache
+      host.helper: "true"
+
+volumes:
+  nextcloud:
+  files:
+  database:
