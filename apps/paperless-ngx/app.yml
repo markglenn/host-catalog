@@ -1,0 +1,30 @@
+id: paperless-ngx
+name: Paperless-ngx
+version: "3.6.3"
+tagline: Your paper documents, scanned and searchable
+description: >-
+  Upload scans and PDF files, and find them again by any word that is in them.
+  It learns to add tags, dates and senders by itself. Sign in with the account
+  that is made when you install it.
+website: https://docs.paperless-ngx.com
+changes_url: https://github.com/paperless-ngx/paperless-ngx/releases
+port: 8000
+login:
+  username: admin
+  password: ${APP_PASSWORD}
+environment:
+  PAPERLESS_ADMIN_USER: {username: true, description: The username to sign in with.}
+  PAPERLESS_ADMIN_PASSWORD: {description: The password to sign in with.}
+  PAPERLESS_OCR_LANGUAGE:
+    description: >-
+      The language of most of your documents, with three letters. English, German,
+      Italian, Spanish and French are there, and can be combined as deu+eng.
+  PAPERLESS_OCR_LANGUAGES:
+    description: Other languages to download when it starts, with a space in between.
+    example: tur ces
+  PAPERLESS_DBENGINE: {managed: Uses the database that comes with the app}
+  PAPERLESS_DBHOST: {managed: Uses the database that comes with the app}
+  PAPERLESS_REDIS: {managed: Uses the broker that comes with the app}
+screenshots:
+  - {file: home.webp, text: "Four documents, with their dates and tags"}
+  - {file: document.webp, text: "A document next to its title, date and tags"}
