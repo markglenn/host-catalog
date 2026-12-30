@@ -1,0 +1,62 @@
+# Based on https://github.com/immich-app/immich/blob/v4.0.1/docker/docker-compose.yml
+services:
+  server:
+    image: ghcr.io/immich-app/immich-server:v4.0.1
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_PASSWORD: ${APP_SECRET}
+      TZ: ${APP_TIMEZONE}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:2283"
+    volumes:
+      - library:/data
+      - cache:/cache
+    labels:
+      host.name: Immich
+
+  # The server looks for it by this name
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
+    restart: unless-stopped
+    volumes:
+      - model-cache:/cache
+    labels:
+      host.name: Immich machine learning
+      host.helper: "true"
+
+  redis:
+    image: valkey/valkey:9.2.2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG || exit 1"]
+      interval: 5s
+      start_period: 30s
+    labels:
+      host.name: Immich cache
+      host.helper: "true"
+
+  database:
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${APP_SECRET}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - database:/var/lib/postgresql/data
+    shm_size: 128mb
+    labels:
+      host.name: Immich database
+      host.helper: "true"
+
+volumes:
+  library:
+  cache:
+  model-cache:
+  database:
