@@ -67,6 +67,10 @@ The `environment` in `app.yml` describes them by their name. One that isn't in t
   * `username: true`: this is the username of `login`
   * `managed`: why it can't be changed
 
+## Add an app with Claude
+
+The repository of Host has a skill that does all of this: `/add-app` with the name of an app, in Claude Code. It needs this repository next to that one. Look at the result before merging it.
+
 ## Try and check it
 
 Start Host with your copy of this repository, which it then reads every time:

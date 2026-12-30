@@ -30,7 +30,7 @@ VARIABLES = {
 }
 KEYS = {
     "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
-    "port", "note", "login", "environment", "screenshots", "categories", "folders",
+    "port", "note", "login", "environment", "screenshots", "categories",
     "major_steps", "requires_host",
 }  # fmt: skip
 # These give an app control of the machine, or let it out of its container
