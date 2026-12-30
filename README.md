@@ -30,6 +30,7 @@ Optional:
 
   * `login`: the `username` and `password` to show, such as `admin` and `${APP_PASSWORD}`
   * `environment`: describes variables, see below
+  * `folders`: those that users can pick a folder of their own for, see below
   * `categories`: a list
   * `note`: something to know before installing it
   * `setup_url`: instructions
@@ -49,7 +50,7 @@ And these are the rules:
 
   * The service that is opened is named `server`, with the port `"${APP_BIND}:${APP_PORT}:…"`
   * Images have the tag of a version, and are there for both amd64 and arm64
-  * Data is in named volumes, so it can be kept when the app is uninstalled
+  * Data is in named volumes, so it can be kept when the app is uninstalled. Host replaces one when the user picks a folder for it
   * Each service has `restart: unless-stopped` and the label `host.name`. One that isn't for the home screen, such as a database, also has `host.helper: "true"`
   * Nothing that gives an app control of the machine, such as `privileged` or the socket of Docker
 
@@ -66,6 +67,22 @@ The `environment` in `app.yml` describes them by their name. One that isn't in t
   * `secret: true`: hides what is typed. This isn't needed for `APP_PASSWORD`
   * `username: true`: this is the username of `login`
   * `managed`: why it can't be changed
+
+### Folders
+
+The `folders` in `app.yml` are paths in the `server` service that can be connected to a folder on the machine:
+
+```yaml
+folders:
+  - {path: /data, description: Your photos and videos, data: true}
+  - {path: /music, description: The music to play, read_only: true}
+```
+
+  * `path` and `description` are needed
+  * `data: true`: the app keeps its own files there. It also needs a named volume for that path, which is used when no folder is picked. It can only be picked when installing the app, as the files stay where they are
+  * `read_only: true`: the app can't change what is in it
+
+One without `data` is extra, and has no volume. Don't list databases, as those belong in a volume. And don't remove or move a path with `data` later, as those who picked a folder for it then can't update.
 
 ## Add an app with Claude
 

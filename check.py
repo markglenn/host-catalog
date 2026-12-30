@@ -31,7 +31,7 @@ VARIABLES = {
 KEYS = {
     "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
     "port", "note", "login", "environment", "screenshots", "categories",
-    "major_steps", "requires_host",
+    "major_steps", "requires_host", "folders",
 }  # fmt: skip
 # These give an app control of the machine, or let it out of its container
 REFUSED = [
@@ -94,6 +94,40 @@ def check_manifest(app, path):
         yield f"files that nothing uses: {', '.join(sorted(extra))}"
 
 
+def check_folders(folders, server):
+    """The folders that users can pick, which the volume in the Compose file is for until then."""
+    if not isinstance(folders, list):
+        yield "folders must be a list"
+        return
+    volumes = {}
+    for volume in server.get("volumes") or []:
+        if isinstance(volume, dict):
+            volumes[volume.get("target")] = volume.get("source")
+        else:
+            volumes[volume.split(":")[1]] = volume.split(":")[0]
+    seen = set()
+    for folder in folders:
+        path = folder.get("path") if isinstance(folder, dict) else None
+        if not isinstance(path, str) or not re.fullmatch(r"(/[\w.-]+)+", path):
+            yield "each of the folders must have a path, such as /data"
+            continue
+        if path in seen:
+            yield f"the folder {path} is there twice"
+        seen.add(path)
+        if not isinstance(folder.get("description"), str):
+            yield f"the folder {path} needs a description"
+        if unknown := folder.keys() - {"path", "description", "data", "read_only"}:
+            yield f"the folder {path} has unknown: {', '.join(sorted(unknown))}"
+        for key in ["data", "read_only"]:
+            if not isinstance(folder.get(key, False), bool):
+                yield f"{key} of the folder {path} must be true or false"
+        if folder.get("data") and folder.get("read_only"):
+            yield f"the folder {path} can't be read_only, as the app keeps its data there"
+        # Without data, picking a folder later would leave files behind in the volume
+        if (path in volumes) != (folder.get("data") is True):
+            yield f"the folder {path} must have data: true and a named volume of server, or neither"
+
+
 def check_service(name, service):
     for key in REFUSED:
         if key in service:
@@ -115,7 +149,7 @@ def check_service(name, service):
             yield f"{name} must keep its data in a named volume, and not in {source}"
 
 
-def check_compose(path):
+def check_compose(path, folders):
     file = path / "docker-compose.yml"
     if not file.is_file():
         yield "has no docker-compose.yml"
@@ -126,6 +160,7 @@ def check_compose(path):
     ports = [str(port) for port in services.get("server", {}).get("ports") or []]
     if not any(port.startswith("${APP_BIND}:${APP_PORT}:") for port in ports):
         yield "server must have the port ${APP_BIND}:${APP_PORT}:…"
+    yield from check_folders(folders, services.get("server", {}))
     for name, service in services.items():
         yield from check_service(name, service)
 
@@ -155,8 +190,9 @@ def check_image(image):
 
 def check(path, offline):
     try:
-        problems = list(check_manifest(yaml.safe_load((path / "app.yml").read_text()), path))
-        problems += check_compose(path)
+        app = yaml.safe_load((path / "app.yml").read_text())
+        problems = list(check_manifest(app, path))
+        problems += check_compose(path, app.get("folders") or [])
         if not offline and not problems:
             services = yaml.safe_load((path / "docker-compose.yml").read_text())["services"]
             for image in sorted({service["image"] for service in services.values()}):
