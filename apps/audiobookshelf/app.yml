@@ -1,0 +1,30 @@
+id: audiobookshelf
+name: Audiobookshelf
+version: "3.0.1"
+tagline: Listen to your audiobooks and podcasts anywhere
+description: >-
+  Plays the audiobooks and podcasts on your server in the browser or in an app on your
+  phone, and remembers where you stopped. It looks up covers and descriptions, and can
+  download new episodes by itself. When you first open it, you make the account of the
+  administrator, and then add a library with the folder /audiobooks or /podcasts.
+website: https://www.audiobookshelf.org
+changes_url: https://github.com/advplyr/audiobookshelf/releases
+setup_url: https://www.audiobookshelf.org/docs
+port: 13378
+note: >-
+  Open it right after installing it, as anyone who can reach it can make the account of
+  the administrator until you have.
+folders:
+  - path: /audiobooks
+    description: >-
+      Your audiobooks. Pick the folder that has them, or an empty one to upload them to.
+      What you upload belongs to the root user.
+    data: true
+  - path: /podcasts
+    description: >-
+      Your podcasts. The episodes that it downloads are kept here, and belong to the root
+      user.
+    data: true
+screenshots:
+  - {file: home.webp, text: "Audiobooks with their covers, and how far you are in them"}
+  - {file: book.webp, text: "An audiobook with its writer, narrator and description, and 9 hours left to listen"}

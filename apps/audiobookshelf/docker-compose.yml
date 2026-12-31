@@ -1,0 +1,22 @@
+# Based on https://github.com/advplyr/audiobookshelf/blob/v3.0.1/docker-compose.yml
+services:
+  server:
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
+    restart: unless-stopped
+    environment:
+      TZ: ${APP_TIMEZONE}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:80"
+    volumes:
+      - audiobooks:/audiobooks
+      - podcasts:/podcasts
+      - metadata:/metadata
+      - config:/config
+    labels:
+      host.name: Audiobookshelf
+
+volumes:
+  audiobooks:
+  podcasts:
+  metadata:
+  config:
