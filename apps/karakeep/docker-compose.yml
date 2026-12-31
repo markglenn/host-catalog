@@ -1,0 +1,61 @@
+# Based on https://github.com/karakeep-app/karakeep/blob/v0.36.0/docker/docker-compose.yml
+services:
+  server:
+    image: ghcr.io/karakeep-app/karakeep:0.36.0
+    restart: unless-stopped
+    depends_on:
+      meilisearch:
+        condition: service_healthy
+      chrome:
+        condition: service_started
+    environment:
+      DATA_DIR: /data
+      MEILI_ADDR: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${APP_SECRET}
+      BROWSER_WEB_URL: http://chrome:9222
+      NEXTAUTH_SECRET: ${APP_SECRET}
+      DISABLE_SIGNUPS: "false"
+    ports:
+      - "${APP_BIND}:${APP_PORT}:3000"
+    volumes:
+      - data:/data
+    labels:
+      host.name: Karakeep
+
+  chrome:
+    image: ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r2
+    restart: unless-stopped
+    init: true
+    command:
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --hide-scrollbars
+      - --disable-blink-features=AutomationControlled
+      - --window-size=1440,900
+      # Chrome otherwise refuses to open sites that only have http
+      - --disable-features=HttpsFirstBalancedModeAutoEnable
+    labels:
+      host.name: Karakeep browser
+      host.helper: "true"
+
+  # A newer version can't open the data of this one by itself. Read this first:
+  # https://github.com/karakeep-app/karakeep/blob/v0.36.0/docs/docs/06-administration/10-meilisearch-upgrade.md
+  meilisearch:
+    image: getmeili/meilisearch:v1.55.0
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: ${APP_SECRET}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:7700/health"]
+      interval: 5s
+      start_period: 30s
+    labels:
+      host.name: Karakeep search
+      host.helper: "true"
+
+volumes:
+  data:
+  meilisearch:
