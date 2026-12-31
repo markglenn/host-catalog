@@ -1,0 +1,32 @@
+id: grimmory
+name: Grimmory
+version: "3.7.0"
+tagline: Your library of ebooks, comics and audiobooks
+description: >-
+  Keeps your books in one place, looks up their covers and descriptions, and lets you read
+  or listen to them in the browser. Everyone gets their own shelves and progress, and it can
+  sync with a Kobo or KOReader. When you first open it, you make the account of the
+  administrator, and then add a library with the folder /books.
+website: https://grimmory.org
+changes_url: https://github.com/grimmory-tools/grimmory/releases
+setup_url: https://grimmory.org/docs/getting-started
+port: 6060
+note: >-
+  Open it right after installing it, as anyone who can reach it can make the account of
+  the administrator until you have. It needs at least 2 GB of memory.
+environment:
+  DATABASE_URL: {managed: Uses the database that comes with the app}
+  DATABASE_USERNAME: {managed: Uses the database that comes with the app}
+folders:
+  - path: /books
+    description: >-
+      Your books. Pick the folder that has them, or an empty one to upload them to. It can
+      rename and move the files in it.
+    data: true
+  - path: /bookdrop
+    description: >-
+      New books that you put here are looked up, and moved to your library once you agree.
+    data: true
+screenshots:
+  - {file: home.webp, text: "Books with their covers, and how far you are in them"}
+  - {file: book.webp, text: "A book with its cover, writer and description"}

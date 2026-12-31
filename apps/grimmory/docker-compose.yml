@@ -1,0 +1,51 @@
+# Based on https://github.com/grimmory-tools/grimmory/blob/v3.7.0/deploy/compose/docker-compose.yml
+services:
+  server:
+    image: ghcr.io/grimmory-tools/grimmory:v3.7.0
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      USER_ID: ${APP_UID}
+      GROUP_ID: ${APP_GID}
+      TZ: ${APP_TIMEZONE}
+      DATABASE_URL: jdbc:mariadb://database:3306/grimmory
+      DATABASE_USERNAME: grimmory
+      DATABASE_PASSWORD: ${APP_SECRET}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:6060"
+    volumes:
+      - data:/app/data
+      - books:/books
+      - bookdrop:/bookdrop
+    labels:
+      host.name: Grimmory
+
+  database:
+    image: lscr.io/linuxserver/mariadb:11.4.12
+    restart: unless-stopped
+    environment:
+      PUID: ${APP_UID}
+      PGID: ${APP_GID}
+      TZ: ${APP_TIMEZONE}
+      MYSQL_ROOT_PASSWORD: ${APP_SECRET}
+      MYSQL_DATABASE: grimmory
+      MYSQL_USER: grimmory
+      MYSQL_PASSWORD: ${APP_SECRET}
+    volumes:
+      - database:/config
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    labels:
+      host.name: Grimmory database
+      host.helper: "true"
+
+volumes:
+  data:
+  books:
+  bookdrop:
+  database:
