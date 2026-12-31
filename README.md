@@ -80,7 +80,7 @@ folders:
 ```
 
   * `path` and `description` are needed
-  * `data: true`: the app keeps its own files there. It also needs a named volume for that path, which is used when no folder is picked. It can only be picked when installing the app, as the files stay where they are
+  * `data: true`: the app keeps its own files there. It also needs a named volume for that path, which is used when no folder is picked. Users can pick a folder when installing the app, or let Host move the files to one later
   * `read_only: true`: the app can't change what is in it
 
 One without `data` is extra, and has no volume. Don't list databases, as those belong in a volume. And don't remove or move a path with `data` later, as those who picked a folder for it then can't update.
