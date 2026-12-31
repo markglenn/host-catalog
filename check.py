@@ -12,6 +12,7 @@ import re
 import struct
 import subprocess
 import sys
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -31,8 +32,10 @@ VARIABLES = {
 KEYS = {
     "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
     "port", "note", "login", "environment", "screenshots", "categories",
-    "major_steps", "requires_host", "folders",
+    "major_steps", "requires_host", "folders", "logo",
 }  # fmt: skip
+# Host has its own drawing for these
+DRAWN = {"gitea", "immich", "uptime-kuma"}
 # These give an app control of the machine, or let it out of its container
 REFUSED = [
     "build", "privileged", "cap_add", "devices", "network_mode", "pid", "ipc", "userns_mode",
@@ -64,7 +67,9 @@ def check_manifest(app, path):
     for key in ["name", "version", "tagline", "description", "website", "changes_url"]:
         if not isinstance(app.get(key), str) or not app[key]:
             yield f"{key} must be a text, in quotes if it is a number"
-    for key in ["website", "changes_url", "setup_url"]:
+    if "logo" not in app and path.name not in DRAWN:
+        yield "needs a logo"
+    for key in ["website", "changes_url", "setup_url", "logo"]:
         if key in app and not str(app[key]).startswith("https://"):
             yield f"{key} must start with https://"
     if not isinstance(app.get("port"), int) or not 1024 <= app["port"] <= 65535:
@@ -149,7 +154,7 @@ def check_service(name, service):
             yield f"{name} must keep its data in a named volume, and not in {source}"
 
 
-def check_compose(path, folders):
+def check_compose(path, folders, logo):
     file = path / "docker-compose.yml"
     if not file.is_file():
         yield "has no docker-compose.yml"
@@ -161,6 +166,9 @@ def check_compose(path, folders):
     if not any(port.startswith("${APP_BIND}:${APP_PORT}:") for port in ports):
         yield "server must have the port ${APP_BIND}:${APP_PORT}:…"
     yield from check_folders(folders, services.get("server", {}))
+    # The store uses the one in app.yml, and the home screen that of the container
+    if (services.get("server", {}).get("labels") or {}).get("host.logo") != logo:
+        yield "the label host.logo of server must be the logo in app.yml"
     for name, service in services.items():
         yield from check_service(name, service)
 
@@ -188,12 +196,24 @@ def check_image(image):
         yield f"{image} isn't there for {', '.join(sorted(missing))}"
 
 
+def check_logo(url):
+    try:
+        with urllib.request.urlopen(url, timeout=20) as answer:
+            kind = answer.headers.get_content_type()
+        if not kind.startswith("image/"):
+            yield f"the logo is {kind}, and not an image"
+    except OSError as error:
+        yield f"the logo can't be downloaded: {error}"
+
+
 def check(path, offline):
     try:
         app = yaml.safe_load((path / "app.yml").read_text())
         problems = list(check_manifest(app, path))
-        problems += check_compose(path, app.get("folders") or [])
+        problems += check_compose(path, app.get("folders") or [], app.get("logo"))
         if not offline and not problems:
+            if "logo" in app:
+                problems += check_logo(app["logo"])
             services = yaml.safe_load((path / "docker-compose.yml").read_text())["services"]
             for image in sorted({service["image"] for service in services.values()}):
                 problems += check_image(image)

@@ -29,6 +29,7 @@ services:
       - consume:/usr/src/paperless/consume
     labels:
       host.name: Paperless-ngx
+      host.logo: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.3/docs/assets/logo_leaf.svg
 
   database:
     image: postgres:18.7

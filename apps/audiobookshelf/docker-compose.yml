@@ -14,6 +14,7 @@ services:
       - config:/config
     labels:
       host.name: Audiobookshelf
+      host.logo: https://raw.githubusercontent.com/advplyr/audiobookshelf/v3.0.1/images/Logo.png
 
 volumes:
   audiobooks:

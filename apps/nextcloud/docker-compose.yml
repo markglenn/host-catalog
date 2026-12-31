@@ -27,6 +27,7 @@ services:
       - files:/var/www/html/data
     labels:
       host.name: Nextcloud
+      host.logo: https://raw.githubusercontent.com/nextcloud/server/v35.0.4/core/img/favicon.svg
 
   database:
     image: postgres:18.7

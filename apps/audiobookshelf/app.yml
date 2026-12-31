@@ -7,6 +7,7 @@ description: >-
   phone, and remembers where you stopped. It looks up covers and descriptions, and can
   download new episodes by itself. When you first open it, you make the account of the
   administrator, and then add a library with the folder /audiobooks or /podcasts.
+logo: https://raw.githubusercontent.com/advplyr/audiobookshelf/v3.0.1/images/Logo.png
 website: https://www.audiobookshelf.org
 changes_url: https://github.com/advplyr/audiobookshelf/releases
 setup_url: https://www.audiobookshelf.org/docs

@@ -6,6 +6,7 @@ description: >-
   Upload scans and PDF files, and find them again by any word that is in them.
   It learns to add tags, dates and senders by itself. Sign in with the account
   that is made when you install it.
+logo: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.3/docs/assets/logo_leaf.svg
 website: https://docs.paperless-ngx.com
 changes_url: https://github.com/paperless-ngx/paperless-ngx/releases
 port: 8000

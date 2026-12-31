@@ -6,6 +6,7 @@ description: >-
   Keeps the links, notes and pictures you want to come back to, sorted with lists
   and tags. It saves the text and a picture of each page, so you can search for any
   word in them. The first person to open it makes the account of the administrator.
+logo: https://raw.githubusercontent.com/karakeep-app/karakeep/v0.36.0/apps/landing/public/icons/logo-icon.svg
 website: https://karakeep.com
 changes_url: https://github.com/karakeep-app/karakeep/releases
 setup_url: https://docs.karakeep.com/configuration/environment-variables

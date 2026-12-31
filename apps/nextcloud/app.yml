@@ -7,6 +7,7 @@ description: >-
   phones. You can share folders with others, write notes together, and add apps
   such as a calendar and contacts. Sign in as the administrator when you first
   open it, and make an account for everyone who uses it.
+logo: https://raw.githubusercontent.com/nextcloud/server/v35.0.4/core/img/favicon.svg
 website: https://nextcloud.com
 setup_url: https://docs.nextcloud.com/server/35/user_manual/en/
 changes_url: https://nextcloud.com/changelog/

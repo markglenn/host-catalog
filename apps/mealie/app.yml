@@ -7,6 +7,7 @@ description: >-
   web, and it saves the ingredients and steps without the rest of the page. Plan the meals
   of the week, and put what you need on a shopping list. When you first open it, you sign
   in with the account that it comes with, and then choose your own name and password.
+logo: https://raw.githubusercontent.com/mealie-recipes/mealie/v3.33.0/frontend/public/icons/android-chrome-512x512.png
 website: https://mealie.io
 changes_url: https://github.com/mealie-recipes/mealie/releases
 setup_url: https://docs.mealie.io

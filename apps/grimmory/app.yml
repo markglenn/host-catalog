@@ -7,6 +7,7 @@ description: >-
   or listen to them in the browser. Everyone gets their own shelves and progress, and it can
   sync with a Kobo or KOReader. When you first open it, you make the account of the
   administrator, and then add a library with the folder /books.
+logo: https://raw.githubusercontent.com/grimmory-tools/grimmory/v3.7.0/assets/logo.svg
 website: https://grimmory.org
 changes_url: https://github.com/grimmory-tools/grimmory/releases
 setup_url: https://grimmory.org/docs/getting-started

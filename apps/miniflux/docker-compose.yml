@@ -15,6 +15,7 @@ services:
       - "${APP_BIND}:${APP_PORT}:8080"
     labels:
       host.name: Miniflux
+      host.logo: https://raw.githubusercontent.com/miniflux/v2/2.3.7/internal/ui/static/bin/icon.svg
 
   database:
     image: postgres:18.7
