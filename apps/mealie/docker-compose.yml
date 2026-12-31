@@ -1,0 +1,24 @@
+# Based on https://github.com/mealie-recipes/mealie/blob/v3.33.0/docs/docs/documentation/getting-started/installation/sqlite.md
+services:
+  server:
+    image: ghcr.io/mealie-recipes/mealie:v3.33.0
+    restart: unless-stopped
+    environment:
+      ALLOW_SIGNUP: "false"
+      PUID: ${APP_UID}
+      PGID: ${APP_GID}
+      TZ: ${APP_TIMEZONE}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:9000"
+    volumes:
+      - data:/app/data
+    # Python can keep more memory than it needs when there is a lot of it
+    deploy:
+      resources:
+        limits:
+          memory: 1000M
+    labels:
+      host.name: Mealie
+
+volumes:
+  data:

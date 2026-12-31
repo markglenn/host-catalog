@@ -1,0 +1,28 @@
+id: mealie
+name: Mealie
+version: "3.33.0"
+tagline: Your recipes, meal plans and shopping lists
+description: >-
+  Keeps the recipes of your household in one place. Paste the address of a recipe on the
+  web, and it saves the ingredients and steps without the rest of the page. Plan the meals
+  of the week, and put what you need on a shopping list. When you first open it, you sign
+  in with the account that it comes with, and then choose your own name and password.
+website: https://mealie.io
+changes_url: https://github.com/mealie-recipes/mealie/releases
+setup_url: https://docs.mealie.io
+port: 9925
+note: >-
+  Everyone knows the first account: changeme@example.com, with the password MyPassword.
+  Sign in right after installing it, and change both in the steps that it shows.
+environment:
+  ALLOW_SIGNUP:
+    description: >-
+      Set this to true to let anyone who can open it make an account. Otherwise you add
+      or invite people yourself.
+  BASE_URL:
+    description: >-
+      The address that you open it on. It is used for links in email and notifications.
+    example: http://192.168.1.10:9925
+screenshots:
+  - {file: home.webp, text: "Recipes with their photos and ratings"}
+  - {file: recipe.webp, text: "A recipe with its photo, ingredients and steps"}
