@@ -103,6 +103,8 @@ Install the app, use it, and update it from the version before. Then run the che
 ./check.py
 ```
 
+Images that were fine are remembered in `.checked-images.json`, as Docker Hub limits how many can be looked up in an hour. Delete that file to look them all up again.
+
 ## License
 
 The files in this repository are under the MIT license. The apps have licenses of their own.

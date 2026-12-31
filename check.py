@@ -19,6 +19,8 @@ from pathlib import Path
 import yaml
 
 APPS = Path(__file__).resolve().parent / "apps"
+# The images that were fine, which aren't looked up again. GitHub starts without it
+CHECKED = APPS.parent / ".checked-images.json"
 PLATFORMS = {"linux/amd64", "linux/arm64"}
 VARIABLES = {
     "APP_BIND": "127.0.0.1",
@@ -182,18 +184,44 @@ def check_compose(path, folders, logo):
         yield f"Compose says: {result.stderr.strip()}"
 
 
-def check_image(image):
+def registry(image):
+    """Docker Hub is the one that isn't named."""
+    first = image.split("/")[0]
+    return first if "/" in image and re.search(r"[.:]", first) else "Docker Hub"
+
+
+def check_image(image, limited):
+    """What is wrong with an image, or None when its registry doesn't answer any more."""
+    if registry(image) in limited:
+        return None
     command = ["docker", "buildx", "imagetools", "inspect", image, "--format", "{{json .Manifest}}"]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode:
-        yield f"{image} can't be found: {result.stderr.strip()}"
-        return
+        if re.search(r"429 |too ?many ?requests", result.stderr, re.IGNORECASE):
+            limited.add(registry(image))
+            return None
+        return [f"{image} can't be found: {result.stderr.strip()}"]
     platforms = {
         f"{m['platform']['os']}/{m['platform']['architecture']}"
         for m in json.loads(result.stdout).get("manifests", [])
     }
     if missing := PLATFORMS - platforms:
-        yield f"{image} isn't there for {', '.join(sorted(missing))}"
+        return [f"{image} isn't there for {', '.join(sorted(missing))}"]
+    return []
+
+
+def check_images(images, pool):
+    """Each image once, and not those that were fine before, as registries limit how many."""
+    try:
+        known = set(json.loads(CHECKED.read_text()))
+    except (OSError, ValueError):
+        known = set()
+    new = sorted(images - known)
+    limited = set()
+    found = dict(zip(new, pool.map(lambda image: check_image(image, limited), new)))
+    if fine := {image for image, problems in found.items() if problems == []}:
+        CHECKED.write_text(json.dumps(sorted(known | fine), indent=2) + "\n")
+    return found, limited
 
 
 def check_logo(url):
@@ -207,19 +235,18 @@ def check_logo(url):
 
 
 def check(path, offline):
+    """The problems of an app, and the images to look up when it has none."""
     try:
         app = yaml.safe_load((path / "app.yml").read_text())
         problems = list(check_manifest(app, path))
         problems += check_compose(path, app.get("folders") or [], app.get("logo"))
-        if not offline and not problems:
-            if "logo" in app:
-                problems += check_logo(app["logo"])
-            services = yaml.safe_load((path / "docker-compose.yml").read_text())["services"]
-            for image in sorted({service["image"] for service in services.values()}):
-                problems += check_image(image)
-        return problems
+        if offline or problems:
+            return problems, set()
+        services = yaml.safe_load((path / "docker-compose.yml").read_text())["services"]
+        images = {service["image"] for service in services.values()}
+        return list(check_logo(app["logo"])) if "logo" in app else [], images
     except (OSError, yaml.YAMLError, AttributeError, TypeError) as error:
-        return [str(error)]
+        return [str(error)], set()
 
 
 def main():
@@ -230,13 +257,25 @@ def main():
 
     with ThreadPoolExecutor(4) as pool:
         results = list(zip(paths, pool.map(lambda path: check(path, offline), paths)))
-    for path, problems in results:
-        print(f"{'FAILED' if problems else 'ok':7}{path.name}")
+        images = set().union(*(images for _path, (_problems, images) in results))
+        found, limited = check_images(images, pool)
+
+    failed = False
+    for path, (problems, images) in results:
+        problems = problems + [p for image in sorted(images) for p in found.get(image) or []]
+        unknown = [image for image in sorted(images) if image in found and found[image] is None]
+        print(f"{'FAILED' if problems else 'unsure' if unknown else 'ok':7}{path.name}")
         for problem in problems:
             print(f"         {problem}")
+        for image in unknown:
+            print(f"         {image} wasn't looked up")
+        failed = failed or bool(problems or unknown)
+    for name in sorted(limited):
+        print(f"{name} gets too many requests from here. Nothing is known to be wrong with the")
+        print("images that weren't looked up. Try again in an hour, or sign in with docker login")
     if yaml.safe_load((APPS.parent / "catalog.yml").read_text()) != {"format": 1}:
         sys.exit("catalog.yml must have format: 1")
-    sys.exit(any(problems for _path, problems in results))
+    sys.exit(failed)
 
 
 main()
