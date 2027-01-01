@@ -36,6 +36,7 @@ Optional:
   * `note`: something to know before installing it
   * `setup_url`: instructions
   * `major_steps: true`: for an app that can't skip a major version
+  * `host_network: true`: for an app with `network_mode: host`, which needs an exception, see below
   * `requires_host`: the oldest version of Host that it works with, such as `"0.2.0"`. Older ones show the app, but ask to update Host first. Set this when an app uses something that was added to Host later
 
 ### docker-compose.yml
@@ -54,6 +55,8 @@ And these are the rules:
   * Data is in named volumes, so it can be kept when the app is uninstalled. Host replaces one when the user picks a folder for it
   * Each service has `restart: unless-stopped` and the label `host.name`. One that isn't for the home screen, such as a database, also has `host.helper: "true"`
   * Nothing that gives an app control of the machine, such as `privileged` or the socket of Docker
+
+Home Assistant is an exception, as it needs `privileged`, the network of the machine and D-Bus to find and use devices. Exceptions are in `ALLOWED` in `check.py`, for each app. The `note` of such an app has to say what it can do. One with `network_mode: host` has no `ports`, and is always on its own `port`. It also needs `host_network: true` in `app.yml`, and the label `host.web_port` with that port, so Host can open it.
 
 Don't raise the major version of a database. Most can't read the data of an older one.
 

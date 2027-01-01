@@ -34,7 +34,7 @@ VARIABLES = {
 KEYS = {
     "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
     "port", "note", "login", "environment", "screenshots", "categories",
-    "major_steps", "requires_host", "folders", "logo",
+    "major_steps", "requires_host", "folders", "logo", "host_network",
 }  # fmt: skip
 # Host has its own drawing for these
 DRAWN = {"gitea", "immich", "uptime-kuma"}
@@ -43,6 +43,10 @@ REFUSED = [
     "build", "privileged", "cap_add", "devices", "network_mode", "pid", "ipc", "userns_mode",
     "security_opt", "env_file", "extends", "container_name", "volumes_from", "cgroup_parent",
 ]  # fmt: skip
+# What the owner of the catalog allows an app anyway, with the folders of the machine it can use
+ALLOWED = {
+    "homeassistant": {"privileged", "network_mode", "/run/dbus"},
+}
 
 
 def webp_size(data):
@@ -135,9 +139,9 @@ def check_folders(folders, server):
             yield f"the folder {path} must have data: true and a named volume of server, or neither"
 
 
-def check_service(name, service):
+def check_service(name, service, allowed):
     for key in REFUSED:
-        if key in service:
+        if key in service and key not in allowed:
             yield f"{name} can't use {key}"
     image = service.get("image", "")
     tag = image.rsplit("/", 1)[-1].partition(":")[2]
@@ -152,11 +156,11 @@ def check_service(name, service):
             yield f"{name} must open its ports on ${{APP_BIND}}"
     for volume in service.get("volumes") or []:
         source = volume.get("source", "") if isinstance(volume, dict) else volume.split(":")[0]
-        if not re.fullmatch(r"[a-z0-9][\w-]*", source):
+        if source not in allowed and not re.fullmatch(r"[a-z0-9][\w-]*", source):
             yield f"{name} must keep its data in a named volume, and not in {source}"
 
 
-def check_compose(path, folders, logo):
+def check_compose(path, app):
     file = path / "docker-compose.yml"
     if not file.is_file():
         yield "has no docker-compose.yml"
@@ -164,15 +168,24 @@ def check_compose(path, folders, logo):
     services = (yaml.safe_load(file.read_text()) or {}).get("services") or {}
     if "server" not in services:
         yield "needs a service named server, which is the one that is opened"
+    allowed = ALLOWED.get(path.name, set())
     ports = [str(port) for port in services.get("server", {}).get("ports") or []]
-    if not any(port.startswith("${APP_BIND}:${APP_PORT}:") for port in ports):
+    # Docker can't publish ports of an app that uses the network of the machine
+    on_host = "network_mode" in allowed and services.get("server", {}).get("network_mode") == "host"
+    if not on_host and not any(port.startswith("${APP_BIND}:${APP_PORT}:") for port in ports):
         yield "server must have the port ${APP_BIND}:${APP_PORT}:…"
-    yield from check_folders(folders, services.get("server", {}))
+    if (app.get("host_network") is True) != on_host:
+        yield "host_network must be true when server has network_mode: host, and not be there otherwise"
+    # Docker doesn't know the ports of such an app, so Host needs it to open the app
+    labels = services.get("server", {}).get("labels") or {}
+    if on_host and str(labels.get("host.web_port")) != str(app.get("port")):
+        yield "the label host.web_port of server must be the port in app.yml"
+    yield from check_folders(app.get("folders") or [], services.get("server", {}))
     # The store uses the one in app.yml, and the home screen that of the container
-    if (services.get("server", {}).get("labels") or {}).get("host.logo") != logo:
+    if (services.get("server", {}).get("labels") or {}).get("host.logo") != app.get("logo"):
         yield "the label host.logo of server must be the logo in app.yml"
     for name, service in services.items():
-        yield from check_service(name, service)
+        yield from check_service(name, service, allowed)
 
     # Only with these variables, so others are seen as missing
     env = {key: os.environ[key] for key in ["PATH", "HOME"] if key in os.environ}
@@ -239,7 +252,7 @@ def check(path, offline):
     try:
         app = yaml.safe_load((path / "app.yml").read_text())
         problems = list(check_manifest(app, path))
-        problems += check_compose(path, app.get("folders") or [], app.get("logo"))
+        problems += check_compose(path, app)
         if offline or problems:
             return problems, set()
         services = yaml.safe_load((path / "docker-compose.yml").read_text())["services"]

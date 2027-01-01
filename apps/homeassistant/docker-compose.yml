@@ -1,0 +1,23 @@
+# Based on https://github.com/home-assistant/home-assistant.io/blob/2ad5a1f64281ca5a6d184c2b636be900780072e1/source/_includes/installation/container/compose.md
+services:
+  server:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.4
+    restart: unless-stopped
+    # It can need longer than the usual 10 seconds to close its database
+    stop_grace_period: 60s
+    # For USB sticks and Bluetooth, and to find devices on the network. Its page is
+    # on port 8123 of the machine, so APP_BIND and APP_PORT can't be used
+    privileged: true
+    network_mode: host
+    environment:
+      TZ: ${APP_TIMEZONE}
+    volumes:
+      - config:/config
+      - /run/dbus:/run/dbus:ro
+    labels:
+      host.name: Home Assistant
+      host.web_port: "8123"
+      host.logo: https://raw.githubusercontent.com/home-assistant/frontend/20261125.7/public/static/icons/favicon-512x512.png
+
+volumes:
+  config:
