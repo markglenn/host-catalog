@@ -18,5 +18,5 @@ note: >-
   and to use Bluetooth and USB sticks. Create your account right after installing it,
   as anyone on your network can do that until then.
 screenshots:
-  - {file: home.webp, text: "A dashboard with the lights, heating, weather and solar power of a home"}
+  - {file: dashboard.webp, text: "A dashboard with the lights, heating, weather and solar power of a home"}
   - {file: energy.webp, text: "The electricity that a home used, and got from its solar panels, by the hour"}
