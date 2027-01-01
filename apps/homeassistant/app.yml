@@ -12,7 +12,6 @@ setup_url: https://www.home-assistant.io/getting-started/onboarding/
 changes_url: https://github.com/home-assistant/core/releases
 port: 8123
 host_network: true
-requires_host: "0.2.0"
 note: >-
   Has full control of this machine and uses its network directly, to find devices
   and to use Bluetooth and USB sticks. Create your account right after installing it,
