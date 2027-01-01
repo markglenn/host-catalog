@@ -32,6 +32,7 @@ Optional:
   * `login`: the `username` and `password` to show, such as `admin` and `${APP_PASSWORD}`
   * `environment`: describes variables, see below
   * `folders`: those that users can pick a folder of their own for, see below
+  * `gpu`: what the app uses a graphics card for, when it can, and how to turn that on in the app. Host then offers to let `server` use those of the machine, and adds what is needed to the Compose file. Don't put `devices` in it yourself, as the app then wouldn't start without a card
   * `categories`: a list
   * `note`: something to know before installing it
   * `setup_url`: instructions

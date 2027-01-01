@@ -34,7 +34,7 @@ VARIABLES = {
 KEYS = {
     "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
     "port", "note", "login", "environment", "screenshots", "categories",
-    "major_steps", "requires_host", "folders", "logo", "host_network",
+    "major_steps", "requires_host", "folders", "logo", "host_network", "gpu",
 }  # fmt: skip
 # Host has its own drawing for these
 DRAWN = {"gitea", "immich", "uptime-kuma"}
@@ -84,6 +84,9 @@ def check_manifest(app, path):
         yield f"unknown: {', '.join(sorted(unknown))}"
     if "requires_host" in app and not re.fullmatch(r"\d+\.\d+\.\d+", str(app["requires_host"])):
         yield 'requires_host must be a version, such as "0.2.0"'
+
+    if "gpu" in app and (not isinstance(app["gpu"], str) or not app["gpu"]):
+        yield "gpu must be a text that says what the app uses a graphics card for"
 
     screenshots = app.get("screenshots") or []
     if not screenshots:

@@ -1,0 +1,23 @@
+# Based on https://github.com/jellyfin/jellyfin.org/blob/fe417075d087d25215f7db45e0e1d2177ae741ae/docs/general/installation/_container-docker-compose.md
+# That is their documentation, which has no tags for versions
+services:
+  server:
+    image: jellyfin/jellyfin:12.4
+    restart: unless-stopped
+    # Jellyfin shows it as the name of the server. It would otherwise be that of the container
+    hostname: jellyfin
+    user: "${APP_UID}:${APP_GID}"
+    environment:
+      TZ: ${APP_TIMEZONE}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:8096"
+    volumes:
+      - config:/config
+      - cache:/cache
+    labels:
+      host.name: Jellyfin
+      host.logo: https://raw.githubusercontent.com/jellyfin/jellyfin-ux/69a2b7b1237732a134dd501ff55b9404cf2d1601/branding/SVG/icon-transparent.svg
+
+volumes:
+  config:
+  cache:
