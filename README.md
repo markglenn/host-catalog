@@ -1,6 +1,6 @@
 # Homeyard catalog
 
-The apps in the store of [Homeyard](https://github.com/markglenn/host), a web dashboard for the Docker containers on a home server.
+The apps in the store of [Homeyard](https://github.com/homeyardapp/homeyard), a web dashboard for the Docker containers on a home server.
 
 Homeyard downloads this repository once a day. What is merged into `main` is offered to everyone who uses Homeyard, without a new version of it. Installed apps are only updated when their user chooses to.
 
@@ -98,7 +98,7 @@ The repository of Homeyard has a skill that does all of this: `/add-app` with th
 Start Homeyard with your copy of this repository, which it then reads every time:
 
 ```sh
-CATALOG_PATH=../host-catalog mix phx.server
+CATALOG_PATH=../homeyard-catalog mix phx.server
 ```
 
 Install the app, use it, and update it from the version before. Then run the checks, which also run for every pull request:
