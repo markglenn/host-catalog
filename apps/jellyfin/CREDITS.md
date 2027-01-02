@@ -1,6 +1,6 @@
 # Images in the screenshots
 
-They were cropped and made smaller. Each has its own license, and not that of this repository. Their makers have nothing to do with Host.
+They were cropped and made smaller. Each has its own license, and not that of this repository. Their makers have nothing to do with Homeyard.
 
 | Image | By | License |
 |---|---|---|

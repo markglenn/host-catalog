@@ -28,8 +28,8 @@ services:
       - export:/usr/src/paperless/export
       - consume:/usr/src/paperless/consume
     labels:
-      host.name: Paperless-ngx
-      host.logo: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.3/docs/assets/logo_leaf.svg
+      homeyard.name: Paperless-ngx
+      homeyard.logo: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.3/docs/assets/logo_leaf.svg
 
   database:
     image: postgres:18.7
@@ -45,8 +45,8 @@ services:
       interval: 5s
       start_period: 30s
     labels:
-      host.name: Paperless-ngx database
-      host.helper: "true"
+      homeyard.name: Paperless-ngx database
+      homeyard.helper: "true"
 
   broker:
     image: valkey/valkey:9.2.2-alpine
@@ -54,8 +54,8 @@ services:
     volumes:
       - broker:/data
     labels:
-      host.name: Paperless-ngx broker
-      host.helper: "true"
+      homeyard.name: Paperless-ngx broker
+      homeyard.helper: "true"
 
 volumes:
   data:

@@ -5,7 +5,7 @@ tagline: Your paper documents, scanned and searchable
 description: >-
   Paperless-ngx keeps your scans and PDF files, and finds them again by any word
   that is in them. It learns to add tags, dates and senders by itself. Sign in
-  with the account that Host makes when you install it.
+  with the account that Homeyard makes when you install it.
 logo: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/v3.6.3/docs/assets/logo_leaf.svg
 website: https://docs.paperless-ngx.com
 changes_url: https://github.com/paperless-ngx/paperless-ngx/releases

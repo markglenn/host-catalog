@@ -34,9 +34,9 @@ VARIABLES = {
 KEYS = {
     "id", "name", "version", "tagline", "description", "website", "setup_url", "changes_url",
     "port", "note", "login", "environment", "screenshots", "categories",
-    "major_steps", "requires_host", "folders", "logo", "host_network", "gpu",
+    "major_steps", "requires_homeyard", "folders", "logo", "host_network", "gpu",
 }  # fmt: skip
-# Host has its own drawing for these
+# Homeyard has its own drawing for these
 DRAWN = {"gitea", "immich", "uptime-kuma"}
 # These give an app control of the machine, or let it out of its container
 REFUSED = [
@@ -82,8 +82,8 @@ def check_manifest(app, path):
         yield "port must be from 1024 to 65535"
     if unknown := app.keys() - KEYS:
         yield f"unknown: {', '.join(sorted(unknown))}"
-    if "requires_host" in app and not re.fullmatch(r"\d+\.\d+\.\d+", str(app["requires_host"])):
-        yield 'requires_host must be a version, such as "0.2.0"'
+    if "requires_homeyard" in app and not re.fullmatch(r"\d+\.\d+\.\d+", str(app["requires_homeyard"])):
+        yield 'requires_homeyard must be a version, such as "0.2.0"'
 
     if "gpu" in app and (not isinstance(app["gpu"], str) or not app["gpu"]):
         yield "gpu must be a text that says what the app uses a graphics card for"
@@ -152,8 +152,8 @@ def check_service(name, service, allowed):
         yield f"{name} needs an image with the tag of a version, and not {image}"
     if service.get("restart") != "unless-stopped":
         yield f"{name} needs restart: unless-stopped"
-    if not (service.get("labels") or {}).get("host.name"):
-        yield f"{name} needs the label host.name"
+    if not (service.get("labels") or {}).get("homeyard.name"):
+        yield f"{name} needs the label homeyard.name"
     for port in service.get("ports") or []:
         if not str(port).startswith("${APP_BIND}:"):
             yield f"{name} must open its ports on ${{APP_BIND}}"
@@ -179,14 +179,14 @@ def check_compose(path, app):
         yield "server must have the port ${APP_BIND}:${APP_PORT}:…"
     if (app.get("host_network") is True) != on_host:
         yield "host_network must be true when server has network_mode: host, and not be there otherwise"
-    # Docker doesn't know the ports of such an app, so Host needs it to open the app
+    # Docker doesn't know the ports of such an app, so Homeyard needs it to open the app
     labels = services.get("server", {}).get("labels") or {}
-    if on_host and str(labels.get("host.web_port")) != str(app.get("port")):
-        yield "the label host.web_port of server must be the port in app.yml"
+    if on_host and str(labels.get("homeyard.web_port")) != str(app.get("port")):
+        yield "the label homeyard.web_port of server must be the port in app.yml"
     yield from check_folders(app.get("folders") or [], services.get("server", {}))
     # The store uses the one in app.yml, and the home screen that of the container
-    if (services.get("server", {}).get("labels") or {}).get("host.logo") != app.get("logo"):
-        yield "the label host.logo of server must be the logo in app.yml"
+    if (services.get("server", {}).get("labels") or {}).get("homeyard.logo") != app.get("logo"):
+        yield "the label homeyard.logo of server must be the logo in app.yml"
     for name, service in services.items():
         yield from check_service(name, service, allowed)
 

@@ -18,8 +18,8 @@ services:
         limits:
           memory: 1000M
     labels:
-      host.name: Mealie
-      host.logo: https://raw.githubusercontent.com/mealie-recipes/mealie/v3.33.0/frontend/public/icons/android-chrome-512x512.png
+      homeyard.name: Mealie
+      homeyard.logo: https://raw.githubusercontent.com/mealie-recipes/mealie/v3.33.0/frontend/public/icons/android-chrome-512x512.png
 
 volumes:
   data:

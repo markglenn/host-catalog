@@ -15,9 +15,9 @@ services:
       - config:/config
       - /run/dbus:/run/dbus:ro
     labels:
-      host.name: Home Assistant
-      host.web_port: "8123"
-      host.logo: https://raw.githubusercontent.com/home-assistant/frontend/20261125.7/public/static/icons/favicon-512x512.png
+      homeyard.name: Home Assistant
+      homeyard.web_port: "8123"
+      homeyard.logo: https://raw.githubusercontent.com/home-assistant/frontend/20261125.7/public/static/icons/favicon-512x512.png
 
 volumes:
   config:

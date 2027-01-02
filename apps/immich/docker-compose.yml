@@ -17,7 +17,7 @@ services:
       - library:/data
       - cache:/cache
     labels:
-      host.name: Immich
+      homeyard.name: Immich
 
   # The server looks for it by this name
   immich-machine-learning:
@@ -26,8 +26,8 @@ services:
     volumes:
       - model-cache:/cache
     labels:
-      host.name: Immich machine learning
-      host.helper: "true"
+      homeyard.name: Immich machine learning
+      homeyard.helper: "true"
 
   redis:
     image: valkey/valkey:9.2.2
@@ -37,8 +37,8 @@ services:
       interval: 5s
       start_period: 30s
     labels:
-      host.name: Immich cache
-      host.helper: "true"
+      homeyard.name: Immich cache
+      homeyard.helper: "true"
 
   database:
     image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
@@ -52,8 +52,8 @@ services:
       - database:/var/lib/postgresql/data
     shm_size: 128mb
     labels:
-      host.name: Immich database
-      host.helper: "true"
+      homeyard.name: Immich database
+      homeyard.helper: "true"
 
 volumes:
   library:

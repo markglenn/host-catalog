@@ -20,8 +20,8 @@ services:
     volumes:
       - data:/data
     labels:
-      host.name: Karakeep
-      host.logo: https://raw.githubusercontent.com/karakeep-app/karakeep/v0.36.0/apps/landing/public/icons/logo-icon.svg
+      homeyard.name: Karakeep
+      homeyard.logo: https://raw.githubusercontent.com/karakeep-app/karakeep/v0.36.0/apps/landing/public/icons/logo-icon.svg
 
   chrome:
     image: ghcr.io/karakeep-app/karakeep-chrome:159.0.8154.112-r2
@@ -36,8 +36,8 @@ services:
       # Chrome otherwise refuses to open sites that only have http
       - --disable-features=HttpsFirstBalancedModeAutoEnable
     labels:
-      host.name: Karakeep browser
-      host.helper: "true"
+      homeyard.name: Karakeep browser
+      homeyard.helper: "true"
 
   # A newer version can't open the data of this one by itself. Read this first:
   # https://github.com/karakeep-app/karakeep/blob/v0.36.0/docs/docs/06-administration/10-meilisearch-upgrade.md
@@ -54,8 +54,8 @@ services:
       interval: 5s
       start_period: 30s
     labels:
-      host.name: Karakeep search
-      host.helper: "true"
+      homeyard.name: Karakeep search
+      homeyard.helper: "true"
 
 volumes:
   data:

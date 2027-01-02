@@ -23,7 +23,7 @@ folders:
       yourself.
     data: true
 environment:
-  DB_PASSWORD: {managed: Host generates this password}
+  DB_PASSWORD: {managed: Homeyard generates this password}
 screenshots:
   - {file: home.webp, text: "Photos of lakes, mountains and beaches, grouped by day"}
   - {file: search.webp, text: "A search for a dog, with three photos of a dog as the first results"}

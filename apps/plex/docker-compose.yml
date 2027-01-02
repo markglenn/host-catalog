@@ -17,8 +17,8 @@ services:
       - config:/config
       - transcode:/transcode
     labels:
-      host.name: Plex
-      host.logo: https://raw.githubusercontent.com/plexinc/pms-docker/647a8174ff61fa5a50b01471c0f578c27a80c655/img/plex-server.png
+      homeyard.name: Plex
+      homeyard.logo: https://raw.githubusercontent.com/plexinc/pms-docker/647a8174ff61fa5a50b01471c0f578c27a80c655/img/plex-server.png
 
 volumes:
   config:

@@ -7,8 +7,8 @@ services:
     volumes:
       - data:/var/opt/memos
     labels:
-      host.name: Memos
-      host.logo: https://raw.githubusercontent.com/usememos/memos/26.11.3/web/public/logo.webp
+      homeyard.name: Memos
+      homeyard.logo: https://raw.githubusercontent.com/usememos/memos/26.11.3/web/public/logo.webp
 
 volumes:
   data:

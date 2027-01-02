@@ -20,8 +20,8 @@ services:
       - books:/books
       - bookdrop:/bookdrop
     labels:
-      host.name: Grimmory
-      host.logo: https://raw.githubusercontent.com/grimmory-tools/grimmory/v3.7.0/assets/logo.svg
+      homeyard.name: Grimmory
+      homeyard.logo: https://raw.githubusercontent.com/grimmory-tools/grimmory/v3.7.0/assets/logo.svg
 
   database:
     image: lscr.io/linuxserver/mariadb:11.4.12
@@ -42,8 +42,8 @@ services:
       timeout: 5s
       retries: 10
     labels:
-      host.name: Grimmory database
-      host.helper: "true"
+      homeyard.name: Grimmory database
+      homeyard.helper: "true"
 
 volumes:
   data:

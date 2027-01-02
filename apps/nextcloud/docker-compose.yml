@@ -26,8 +26,8 @@ services:
       - nextcloud:/var/www/html
       - files:/var/www/html/data
     labels:
-      host.name: Nextcloud
-      host.logo: https://raw.githubusercontent.com/nextcloud/server/v35.0.4/core/img/favicon.svg
+      homeyard.name: Nextcloud
+      homeyard.logo: https://raw.githubusercontent.com/nextcloud/server/v35.0.4/core/img/favicon.svg
 
   database:
     image: postgres:18.7
@@ -43,8 +43,8 @@ services:
       interval: 5s
       start_period: 30s
     labels:
-      host.name: Nextcloud database
-      host.helper: "true"
+      homeyard.name: Nextcloud database
+      homeyard.helper: "true"
 
   redis:
     image: valkey/valkey:9.2.2
@@ -54,8 +54,8 @@ services:
       interval: 5s
       start_period: 30s
     labels:
-      host.name: Nextcloud cache
-      host.helper: "true"
+      homeyard.name: Nextcloud cache
+      homeyard.helper: "true"
 
 volumes:
   nextcloud:

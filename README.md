@@ -1,8 +1,8 @@
-# Host catalog
+# Homeyard catalog
 
-The apps in the store of [Host](https://github.com/markglenn/host), a web dashboard for the Docker containers on a home server.
+The apps in the store of [Homeyard](https://github.com/markglenn/host), a web dashboard for the Docker containers on a home server.
 
-Host downloads this repository once a day. What is merged into `main` is offered to everyone who uses Host, without a new version of it. Installed apps are only updated when their user chooses to.
+Homeyard downloads this repository once a day. What is merged into `main` is offered to everyone who uses Homeyard, without a new version of it. Installed apps are only updated when their user chooses to.
 
 ## An app
 
@@ -23,7 +23,7 @@ Needed for every app:
   * `name`, `tagline`, `description` and `website`
   * `version`: that of the image, in quotes
   * `changes_url`: its release notes
-  * `logo`: the address of the project's own icon, for the store. Take a square one that is clear on a light tile, from its repository at the tag of a version. The label `host.logo` of `server` has the same address, for the home screen. Gitea, Immich and Uptime Kuma have none, as Host draws those
+  * `logo`: the address of the project's own icon, for the store. Take a square one that is clear on a light tile, from its repository at the tag of a version. The label `homeyard.logo` of `server` has the same address, for the home screen. Gitea, Immich and Uptime Kuma have none, as Homeyard draws those
   * `port`: the one to open it on, from 1024 to 65535. The next free one is used when it is taken
   * `screenshots`: a list with the `file`, and a `text` that says what it shows. They are `.webp` files of 1280 by 800. Make them yourself with made-up content, or with works that are in the public domain or have a license that allows it, such as the films of the Blender Foundation. List those in a `CREDITS.md` in the same folder, with their makers, sources and licenses
 
@@ -32,38 +32,38 @@ Optional:
   * `login`: the `username` and `password` to show, such as `admin` and `${APP_PASSWORD}`
   * `environment`: describes variables, see below
   * `folders`: those that users can pick a folder of their own for, see below
-  * `gpu`: what the app uses a graphics card for, when it can, and how to turn that on in the app. Host then offers to let `server` use those of the machine, and adds what is needed to the Compose file. Don't put `devices` in it yourself, as the app then wouldn't start without a card
+  * `gpu`: what the app uses a graphics card for, when it can, and how to turn that on in the app. Homeyard then offers to let `server` use those of the machine, and adds what is needed to the Compose file. Don't put `devices` in it yourself, as the app then wouldn't start without a card
   * `categories`: a list
   * `note`: something to know before installing it
   * `setup_url`: instructions
   * `major_steps: true`: for an app that can't skip a major version
   * `host_network: true`: for an app with `network_mode: host`, which needs an exception, see below
-  * `requires_host`: the oldest version of Host that it works with, such as `"0.2.0"`. Older ones show the app, but ask to update Host first. Set this when an app uses something that was added to Host later
+  * `requires_homeyard`: the oldest version of Homeyard that it works with, such as `"0.2.0"`. Older ones show the app, but ask to update Homeyard first. Set this when an app uses something that was added to Homeyard later
 
 ### docker-compose.yml
 
-Host sets these variables:
+Homeyard sets these variables:
 
   * `APP_BIND` and `APP_PORT`: the address and port to publish the web page on
   * `APP_TIMEZONE`: the timezone of the machine
-  * `APP_UID` and `APP_GID`: the user that Host runs as
+  * `APP_UID` and `APP_GID`: the user that Homeyard runs as
   * `APP_PASSWORD` and `APP_SECRET`: generated for each app, and the same when it is installed again
 
 And these are the rules:
 
   * The service that is opened is named `server`, with the port `"${APP_BIND}:${APP_PORT}:…"`
   * Images have the tag of a version, and are there for both amd64 and arm64
-  * Data is in named volumes, so it can be kept when the app is uninstalled. Host replaces one when the user picks a folder for it
-  * Each service has `restart: unless-stopped` and the label `host.name`. One that isn't for the home screen, such as a database, also has `host.helper: "true"`
+  * Data is in named volumes, so it can be kept when the app is uninstalled. Homeyard replaces one when the user picks a folder for it
+  * Each service has `restart: unless-stopped` and the label `homeyard.name`. One that isn't for the home screen, such as a database, also has `homeyard.helper: "true"`
   * Nothing that gives an app control of the machine, such as `privileged` or the socket of Docker
 
-Home Assistant is an exception, as it needs `privileged`, the network of the machine and D-Bus to find and use devices. Exceptions are in `ALLOWED` in `check.py`, for each app. The `note` of such an app has to say what it can do. One with `network_mode: host` has no `ports`, and is always on its own `port`. It also needs `host_network: true` in `app.yml`, and the label `host.web_port` with that port, so Host can open it.
+Home Assistant is an exception, as it needs `privileged`, the network of the machine and D-Bus to find and use devices. Exceptions are in `ALLOWED` in `check.py`, for each app. The `note` of such an app has to say what it can do. One with `network_mode: host` has no `ports`, and is always on its own `port`. It also needs `host_network: true` in `app.yml`, and the label `homeyard.web_port` with that port, so Homeyard can open it.
 
 Don't raise the major version of a database. Most can't read the data of an older one.
 
 ### Variables
 
-The page of an app asks for the variables under `environment` in the Compose file. Those with `APP_PORT`, `APP_BIND` or `APP_SECRET` in them can't be changed, and neither can those of a `host.helper`.
+The page of an app asks for the variables under `environment` in the Compose file. Those with `APP_PORT`, `APP_BIND` or `APP_SECRET` in them can't be changed, and neither can those of a `homeyard.helper`.
 
 The `environment` in `app.yml` describes them by their name. One that isn't in the Compose file is offered as well, and set for `server`. Each can have:
 
@@ -84,18 +84,18 @@ folders:
 ```
 
   * `path` and `description` are needed
-  * `data: true`: the app keeps its own files there. It also needs a named volume for that path, which is used when no folder is picked. Users can pick a folder when installing the app, or let Host move the files to one later
+  * `data: true`: the app keeps its own files there. It also needs a named volume for that path, which is used when no folder is picked. Users can pick a folder when installing the app, or let Homeyard move the files to one later
   * `read_only: true`: the app can't change what is in it
 
 One without `data` is extra, and has no volume. Don't list databases, as those belong in a volume. And don't remove or move a path with `data` later, as those who picked a folder for it then can't update.
 
 ## Add an app with Claude
 
-The repository of Host has a skill that does all of this: `/add-app` with the name of an app, in Claude Code. It needs this repository next to that one. Look at the result before merging it.
+The repository of Homeyard has a skill that does all of this: `/add-app` with the name of an app, in Claude Code. It needs this repository next to that one. Look at the result before merging it.
 
 ## Try and check it
 
-Start Host with your copy of this repository, which it then reads every time:
+Start Homeyard with your copy of this repository, which it then reads every time:
 
 ```sh
 CATALOG_PATH=../host-catalog mix phx.server
