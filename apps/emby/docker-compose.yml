@@ -1,0 +1,23 @@
+# Based on https://hub.docker.com/r/emby/embyserver
+# That is the page of their image, which has no tags for versions
+services:
+  server:
+    image: emby/embyserver:4.10.3.0
+    restart: unless-stopped
+    # Emby shows it as the name of the server. It would otherwise be that of the container
+    hostname: emby
+    environment:
+      TZ: ${APP_TIMEZONE}
+      # It starts as root to set itself up, and then runs as this user
+      UID: ${APP_UID}
+      GID: ${APP_GID}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:8096"
+    volumes:
+      - config:/config
+    labels:
+      homeyard.name: Emby
+      homeyard.logo: https://raw.githubusercontent.com/MediaBrowser/Emby.Resources/6585bf5fde0d4ff6a884345651f92c2285655500/images/svg_logos/out/EmbyLogo_Outset_15.svg
+
+volumes:
+  config:

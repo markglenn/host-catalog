@@ -1,0 +1,32 @@
+id: emby
+name: Emby
+version: "4.10.3.0"
+tagline: Watch your own films and series in the browser, or on your phone or TV
+description: >-
+  Emby plays the films, series and music on your server, in the browser, on your phone
+  and on your TV. It looks up covers and descriptions, and remembers where you stopped.
+  When you first open it, you make the account of the administrator, and add a library
+  for each folder that you picked, such as /media/movies.
+logo: https://raw.githubusercontent.com/MediaBrowser/Emby.Resources/6585bf5fde0d4ff6a884345651f92c2285655500/images/svg_logos/out/EmbyLogo_Outset_15.svg
+website: https://emby.media
+changes_url: https://github.com/MediaBrowser/Emby.Releases/releases
+setup_url: https://emby.media/support/articles/Installation.html
+port: 8096
+note: >-
+  Open Emby right after you install it, and go through its setup until the last page.
+  Until you do, anyone who can reach it can make the account of the administrator. Turn
+  off automatic port mapping on the way, as it asks your router to open Emby to the
+  internet. Watching in the browser is free. The apps for phones only play one minute
+  until you pay for them, or for Emby Premiere, which is a subscription.
+gpu: >-
+  Emby uses the graphics card to convert videos that a screen can't play as they are.
+  This needs Emby Premiere, which is a paid subscription. Without it, the processor
+  converts them, which can be too slow for 4K. Emby looks for the card by itself. You can
+  change how it is used in the settings of Emby, under Transcoding.
+folders:
+  - {path: /media/movies, description: Your films}
+  - {path: /media/shows, description: "Your series, with a folder for each"}
+  - {path: /media/music, description: Your music}
+screenshots:
+  - {file: library.webp, text: "The posters of eight films, such as Big Buck Bunny, which was watched, and Spring"}
+  - {file: sintel.webp, text: "The film Sintel with its poster, length and description, and a button to resume it"}
