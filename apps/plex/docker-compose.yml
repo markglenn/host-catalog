@@ -1,0 +1,25 @@
+# Based on https://github.com/plexinc/pms-docker/blob/647a8174ff61fa5a50b01471c0f578c27a80c655/docker-compose-bridge.yml.template
+# That repository has no tags for the versions of Plex
+services:
+  server:
+    image: plexinc/pms-docker:1.43.6.11212-fa660d0cd
+    restart: unless-stopped
+    # Plex shows it as the name of the server. It would otherwise be that of the container
+    hostname: plex
+    environment:
+      TZ: ${APP_TIMEZONE}
+      # It starts as root to set itself up, and then runs as this user
+      PLEX_UID: ${APP_UID}
+      PLEX_GID: ${APP_GID}
+    ports:
+      - "${APP_BIND}:${APP_PORT}:32400"
+    volumes:
+      - config:/config
+      - transcode:/transcode
+    labels:
+      host.name: Plex
+      host.logo: https://raw.githubusercontent.com/plexinc/pms-docker/647a8174ff61fa5a50b01471c0f578c27a80c655/img/plex-server.png
+
+volumes:
+  config:
+  transcode:

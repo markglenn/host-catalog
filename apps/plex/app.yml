@@ -1,0 +1,43 @@
+id: plex
+name: Plex
+version: "1.43.6.11212"
+tagline: Watch your own films and series in the browser, or on your phone or TV
+description: >-
+  Plex plays the films, series and music on your server, in the browser, on your phone
+  and on your TV. It looks up covers and descriptions, and remembers where you stopped.
+  It needs a free account at plex.tv. When you first open it, you sign in with that
+  account, and add a library for each folder that you picked, such as /media/movies.
+logo: https://raw.githubusercontent.com/plexinc/pms-docker/647a8174ff61fa5a50b01471c0f578c27a80c655/img/plex-server.png
+website: https://www.plex.tv
+changes_url: https://forums.plex.tv/t/plex-media-server/30447
+setup_url: https://support.plex.tv/articles/200288896-basic-setup-wizard/
+port: 32400
+note: >-
+  Plex has to be connected to your account when you install it. Fill in everything else
+  first. Then sign in at https://www.plex.tv/claim, copy the code to PLEX_CLAIM, and
+  install Plex right away, as the code only works for 4 minutes. Without it, Plex can't
+  be set up from another computer. If you were too late, enter a new code in the settings
+  of the app.
+gpu: >-
+  Plex uses the graphics card to convert videos that a screen can't play as they are.
+  This needs a Plex Pass, which is a paid subscription. Without it, the processor
+  converts them, which can be too slow for 4K. Also turn it on in Plex, in the settings
+  of the server under Transcoder.
+environment:
+  PLEX_CLAIM:
+    description: >-
+      The code from https://www.plex.tv/claim, which connects Plex to your account. It
+      works for 4 minutes, and isn't used any more once Plex is connected.
+    secret: true
+  ADVERTISE_IP:
+    description: >-
+      The address you open Plex on, with its port. The apps on your phone and TV use it
+      to find Plex at home.
+    example: http://192.168.1.10:32400/
+folders:
+  - {path: /media/movies, description: Your films}
+  - {path: /media/shows, description: "Your series, with a folder for each"}
+  - {path: /media/music, description: Your music}
+screenshots:
+  - {file: home.webp, text: "The films and series that were added last, with their posters, such as Nosferatu and Fantômas"}
+  - {file: caminandes.webp, text: "The series Caminandes, with a picture of each episode, of which the first was watched"}
