@@ -8,7 +8,24 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # The image runs as root. So this gives the files to the user of Homeyard, and then
+    # becomes that user. It only looks at the top folders of /data, as there can be many
+    # files. Those folders are changed after what is in them, so it can be interrupted
+    entrypoint:
+      - tini
+      - --
+      - bash
+      - -ec
+      - |
+        chown -R "$$PUID:$$PGID" /cache
+        if [ -n "$$(find /data -maxdepth 2 ! -uid "$$PUID" -print -quit)" ]; then
+          find /data -depth -exec chown -h "$$PUID:$$PGID" {} +
+        fi
+        export HOME=/tmp
+        exec setpriv --reuid "$$PUID" --regid "$$PGID" --clear-groups start.sh
     environment:
+      PUID: ${APP_UID}
+      PGID: ${APP_GID}
       DB_PASSWORD: ${APP_SECRET}
       TZ: ${APP_TIMEZONE}
     ports:

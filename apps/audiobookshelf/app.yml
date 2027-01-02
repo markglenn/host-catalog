@@ -20,12 +20,10 @@ folders:
   - path: /audiobooks
     description: >-
       Your audiobooks. Pick the folder that has them, or an empty one to upload them to.
-      What you upload belongs to the root user.
     data: true
   - path: /podcasts
     description: >-
-      Your podcasts. Audiobookshelf keeps the episodes that it downloads here. They
-      belong to the root user.
+      Your podcasts. Audiobookshelf keeps the episodes that it downloads here.
     data: true
 screenshots:
   - {file: home.webp, text: "Audiobooks with their covers, and how far you are in them"}

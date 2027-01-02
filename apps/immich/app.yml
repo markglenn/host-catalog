@@ -18,9 +18,8 @@ note: >-
 folders:
   - path: /data
     description: >-
-      Your photos and videos. Pick an empty folder with enough space. The files
-      in it belong to the root user. Immich manages them, so don't change them
-      yourself.
+      Your photos and videos. Pick an empty folder with enough space. Immich
+      manages the files in it, so don't change them yourself.
     data: true
 environment:
   DB_PASSWORD: {managed: Homeyard generates this password}

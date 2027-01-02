@@ -3,7 +3,22 @@ services:
   server:
     image: ghcr.io/advplyr/audiobookshelf:3.0.1
     restart: unless-stopped
+    # The image runs as root. So this gives the settings and empty folders to the user of
+    # Homeyard, and then becomes that user, who can then change what is uploaded
+    entrypoint:
+      - tini
+      - --
+      - sh
+      - -ec
+      - |
+        sed -i "s/^node:x:[0-9]*:[0-9]*:/node:x:$$PUID:$$PGID:/" /etc/passwd
+        chown -R "$$PUID:$$PGID" /config /metadata
+        [ -n "$$(ls -A /audiobooks)" ] || chown "$$PUID:$$PGID" /audiobooks
+        [ -n "$$(ls -A /podcasts)" ] || chown "$$PUID:$$PGID" /podcasts
+        exec su -s /bin/sh node -c "exec node dist-server/index.js"
     environment:
+      PUID: ${APP_UID}
+      PGID: ${APP_GID}
       TZ: ${APP_TIMEZONE}
     ports:
       - "${APP_BIND}:${APP_PORT}:80"

@@ -54,6 +54,7 @@ And these are the rules:
   * The service that is opened is named `server`, with the port `"${APP_BIND}:${APP_PORT}:…"`
   * Images have the tag of a version, and are there for both amd64 and arm64
   * Data is in named volumes, so it can be kept when the app is uninstalled. Homeyard replaces one when the user picks a folder for it
+  * `server` runs as `APP_UID` and `APP_GID` when it has `folders`, so all apps can use the same files. If that can't work, the description of the folder says who owns the files
   * Each service has `restart: unless-stopped` and the label `homeyard.name`. One that isn't for the home screen, such as a database, also has `homeyard.helper: "true"`
   * Nothing that gives an app control of the machine, such as `privileged` or the socket of Docker
 
