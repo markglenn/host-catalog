@@ -1,12 +1,12 @@
 id: nextcloud
 name: Nextcloud
 version: "35.0.4"
-tagline: Your files in one place, on your own server
+tagline: Keep your files on your own server, and sync them with your devices
 description: >-
-  Keeps your files on your own server, and syncs them with your computers and
-  phones. You can share folders with others, write notes together, and add apps
-  such as a calendar and contacts. Sign in as the administrator when you first
-  open it, and make an account for everyone who uses it.
+  Nextcloud keeps your files on your own server, and syncs them with your
+  computers and phones. You can share folders with others, write notes together,
+  and add apps such as a calendar and contacts. Sign in as the administrator
+  when you first open it, and make an account for everyone who uses it.
 logo: https://raw.githubusercontent.com/nextcloud/server/v35.0.4/core/img/favicon.svg
 website: https://nextcloud.com
 setup_url: https://docs.nextcloud.com/server/35/user_manual/en/
@@ -17,25 +17,26 @@ login:
   username: admin
   password: ${APP_PASSWORD}
 note: >-
-  It can take a minute before it opens for the first time. The username and
-  password here are only used then, so change them in Nextcloud itself afterwards.
+  Nextcloud can take a minute to open for the first time. It only uses the
+  username and password here for that first start, so change them in Nextcloud
+  itself afterwards.
 folders:
   - path: /var/www/html/data
     description: >-
       The files of everyone who uses it. Pick an empty folder with enough space.
-      Nextcloud takes it over, so you may need to be root to open it on this
-      machine. Add and change files in Nextcloud and not in the folder, as it
-      doesn't notice those.
+      Nextcloud changes who owns the folder, so you may need to be root to open
+      it on this machine. Add and change files in Nextcloud and not in the
+      folder, as it doesn't notice changes that are made there.
     data: true
 environment:
-  NEXTCLOUD_ADMIN_USER: {username: true, description: The username to sign in with. Only used for the first start.}
-  NEXTCLOUD_ADMIN_PASSWORD: {description: The password to sign in with. Only used for the first start.}
+  NEXTCLOUD_ADMIN_USER: {username: true, description: The username to sign in with. It is only used for the first start.}
+  NEXTCLOUD_ADMIN_PASSWORD: {description: The password to sign in with. It is only used for the first start.}
   OVERWRITEPROTOCOL: {description: "Set this to https if you only open it through a proxy with HTTPS.", example: https}
-  NEXTCLOUD_TRUSTED_DOMAINS: {managed: "Lets you open it on any address of this machine"}
-  POSTGRES_HOST: {managed: Connects it to its database}
-  POSTGRES_DB: {managed: Connects it to its database}
-  POSTGRES_USER: {managed: Connects it to its database}
-  REDIS_HOST: {managed: Connects it to its cache}
+  NEXTCLOUD_TRUSTED_DOMAINS: {managed: "This lets you open Nextcloud on any address of this machine"}
+  POSTGRES_HOST: {managed: This connects Nextcloud to its database}
+  POSTGRES_DB: {managed: This connects Nextcloud to its database}
+  POSTGRES_USER: {managed: This connects Nextcloud to its database}
+  REDIS_HOST: {managed: This connects Nextcloud to its cache}
 screenshots:
   - {file: home.webp, text: "A list of folders, two of which are shared with someone else"}
   - {file: note.webp, text: "A note about a vegetable garden, with a list of things to do"}

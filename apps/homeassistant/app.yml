@@ -3,9 +3,9 @@ name: Home Assistant
 version: "2026.12.4"
 tagline: Control the devices in your home from one place
 description: >-
-  Brings lights, sensors, thermostats and other devices of many brands together,
-  with dashboards and automations that run on your own server. You create an
-  account when you first open it, and it then looks for devices on your network.
+  Home Assistant controls lights, sensors, thermostats and other devices of many
+  brands. Its dashboards and automations run on your own server. You create an
+  account when you first open it. It then looks for devices on your network.
 logo: https://raw.githubusercontent.com/home-assistant/frontend/20261125.7/public/static/icons/favicon-512x512.png
 website: https://www.home-assistant.io
 setup_url: https://www.home-assistant.io/getting-started/onboarding/
@@ -13,9 +13,10 @@ changes_url: https://github.com/home-assistant/core/releases
 port: 8123
 host_network: true
 note: >-
-  Has full control of this machine and uses its network directly, to find devices
-  and to use Bluetooth and USB sticks. Create your account right after installing it,
-  as anyone on your network can do that until then.
+  Home Assistant has full control of this machine and uses its network directly.
+  It needs this to find devices, and to use Bluetooth and USB sticks. Create
+  your account right after you install it. Until you do, anyone on your network
+  can create it.
 screenshots:
   - {file: dashboard.webp, text: "A dashboard with the lights, heating, weather and solar power of a home"}
   - {file: energy.webp, text: "The electricity that a home used, and got from its solar panels, by the hour"}

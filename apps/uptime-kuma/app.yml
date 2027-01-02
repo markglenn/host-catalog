@@ -3,8 +3,9 @@ name: Uptime Kuma
 version: "2.5.13"
 tagline: Know when your websites and services go down
 description: >-
-  Checks your websites, servers and containers around the clock, and notifies
-  you when one stops responding. You create an account when you first open it.
+  Uptime Kuma checks your websites, servers and containers day and night, and
+  notifies you when one stops responding. You create an account when you first
+  open it.
 website: https://uptime.kuma.pet
 changes_url: https://github.com/louislam/uptime-kuma/releases
 port: 3001

@@ -3,16 +3,16 @@ name: Karakeep
 version: "0.36.0"
 tagline: Save links, notes and pictures, and find them again
 description: >-
-  Keeps the links, notes and pictures you want to come back to, sorted with lists
-  and tags. It saves the text and a picture of each page, so you can search for any
-  word in them. The first person to open it makes the account of the administrator.
+  Karakeep saves links, notes and pictures, which you sort with lists and tags. It keeps
+  the text and a picture of each page, so you can search for any word in them. The first
+  person to open it makes the account of the administrator.
 logo: https://raw.githubusercontent.com/karakeep-app/karakeep/v0.36.0/apps/landing/public/icons/logo-icon.svg
 website: https://karakeep.com
 changes_url: https://github.com/karakeep-app/karakeep/releases
 setup_url: https://docs.karakeep.com/configuration/environment-variables
 port: 3000
 note: >-
-  Open it right after installing it, as the first account that is made is the
+  Open Karakeep right after you install it, as the first account that is made is the
   administrator. After that, anyone who can reach it can still make an account of their
   own, until you set DISABLE_SIGNUPS to true.
 environment:
@@ -22,16 +22,16 @@ environment:
       It has to be false for the first account.
   OPENAI_API_KEY:
     description: >-
-      A key of OpenAI, to add tags by itself. What you save is then sent to them, and
-      they charge for it.
+      A key of OpenAI, which Karakeep uses to add tags by itself. It then sends what you
+      save to OpenAI, who charge for it.
     secret: true
   NEXTAUTH_URL:
     description: >-
       The address you open Karakeep on. It is used in the links to lists that you share.
     example: http://192.168.1.10:3000
-  DATA_DIR: {managed: The folder in the container that is kept}
-  MEILI_ADDR: {managed: Uses the search engine that comes with the app}
-  BROWSER_WEB_URL: {managed: Uses the browser that comes with the app}
+  DATA_DIR: {managed: Karakeep keeps its data in this folder of the container}
+  MEILI_ADDR: {managed: The app uses the search engine that comes with it}
+  BROWSER_WEB_URL: {managed: The app uses the browser that comes with it}
 screenshots:
   - {file: home.webp, text: "Saved links and notes as cards, with their pictures and tags"}
   - {file: search.webp, text: "A search for tomato, with two saved pages and a note that have it in their text"}

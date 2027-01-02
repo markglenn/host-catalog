@@ -3,25 +3,27 @@ name: Immich
 version: "4.0.1"
 tagline: Your photos and videos, on your own server
 description: >-
-  Backs up the photos and videos on your phone, and lets you find them by date,
-  place, face or what is in them. There are apps for Android and iPhone, and you
-  can share albums with others. The first person to open it makes the account of
+  Immich backs up the photos and videos on your phone. You can find them by
+  date, place, face or what is in them, and share albums with others. There are
+  apps for Android and iPhone. The first person to open it makes the account of
   the administrator.
 website: https://immich.app
 changes_url: https://github.com/immich-app/immich/releases
 port: 2283
 note: >-
-  Immich needs about 6 GB of memory. Open it right after installing it, as anyone
-  who can reach it can make the first account until you have. Searching for what is in
-  a photo starts to work once it has downloaded its models, which are more than 1 GB.
+  Immich needs about 6 GB of memory. Open it right after you install it, and
+  make the account of the administrator. Until you do, anyone who can reach it
+  can make that account. You can search for what is in a photo once Immich has
+  downloaded its models, which are more than 1 GB.
 folders:
   - path: /data
     description: >-
-      Your photos and videos. Pick an empty folder with enough space. The files in it
-      belong to the root user, and are managed by Immich, so don't change them yourself.
+      Your photos and videos. Pick an empty folder with enough space. The files
+      in it belong to the root user. Immich manages them, so don't change them
+      yourself.
     data: true
 environment:
-  DB_PASSWORD: {managed: Has a key that Host makes}
+  DB_PASSWORD: {managed: Host generates this password}
 screenshots:
   - {file: home.webp, text: "Photos of lakes, mountains and beaches, grouped by day"}
   - {file: search.webp, text: "A search for a dog, with three photos of a dog as the first results"}
