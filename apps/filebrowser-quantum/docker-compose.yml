@@ -1,0 +1,48 @@
+# Based on https://github.com/quantumx-apps/filebrowserDocs/blob/6490a2d60d1c5702d53c10e339e772f22941b169/content/en/docs/getting-started/docker.md
+# That is their documentation, which has no tags for versions
+services:
+  server:
+    image: ghcr.io/gtsteffaniak/filebrowser:2.1.1-stable
+    restart: unless-stopped
+    # The image only works as user 1000, and can't write to a new volume. So this starts as
+    # root, gives the data and an empty folder to the user of Homeyard, and then becomes it
+    user: root
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        sed -i "s/^filebrowser:x:[0-9]*:[0-9]*:/filebrowser:x:$$PUID:$$PGID:/" /etc/passwd
+        chown -R "$$PUID:$$PGID" data .cache
+        [ -n "$$(ls -A /folder)" ] || chown "$$PUID:$$PGID" /folder
+        exec su -s /bin/sh filebrowser -c "exec ./filebrowser --config /config.yaml"
+    environment:
+      PUID: ${APP_UID}
+      PGID: ${APP_GID}
+      TZ: ${APP_TIMEZONE}
+      FILEBROWSER_ADMIN_PASSWORD: ${APP_PASSWORD}
+    configs:
+      - source: config
+        target: /config.yaml
+    ports:
+      - "${APP_BIND}:${APP_PORT}:80"
+    volumes:
+      - files:/folder
+      - data:/home/filebrowser/data
+    labels:
+      homeyard.name: FileBrowser Quantum
+      homeyard.logo: https://raw.githubusercontent.com/gtsteffaniak/filebrowser/v2.1.1-stable/frontend/public/img/icons/favicon.svg
+
+configs:
+  config:
+    content: |
+      server:
+        cacheDir: /home/filebrowser/data/tmp
+        sources:
+          - path: /folder
+            name: Files
+            config:
+              defaultEnabled: true
+
+volumes:
+  files:
+  data:

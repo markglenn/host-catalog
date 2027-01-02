@@ -1,0 +1,32 @@
+id: filebrowser-quantum
+name: FileBrowser Quantum
+version: "2.1.1"
+tagline: Manage the files on your server in the browser
+description: >-
+  FileBrowser Quantum shows a folder of your server in the browser. You can upload,
+  move, edit and search files, look at photos, videos and documents, and share files
+  with a link. When you first open it, you sign in as the administrator. Then you can
+  make accounts for others in the settings.
+logo: https://raw.githubusercontent.com/gtsteffaniak/filebrowser/v2.1.1-stable/frontend/public/img/icons/favicon.svg
+website: https://filebrowserquantum.com
+changes_url: https://github.com/gtsteffaniak/filebrowser/releases
+setup_url: https://filebrowserquantum.com/en/docs/
+port: 8080
+login:
+  username: admin
+  password: ${APP_PASSWORD}
+folders:
+  - path: /folder
+    description: >-
+      The files to manage. Pick the folder that has them, or an empty one to upload them
+      to. FileBrowser Quantum can change and delete everything in it that the user of
+      Homeyard can.
+    data: true
+environment:
+  FILEBROWSER_ADMIN_PASSWORD:
+    description: >-
+      The password to sign in with. Change it here and not in the app, as the app goes
+      back to this one each time it starts.
+screenshots:
+  - {file: home.webp, text: "A folder with eight paintings, each with a small preview, its size and its age"}
+  - {file: document.webp, text: "A plan for a garden, with a table of what to plant and a list of things to do"}
