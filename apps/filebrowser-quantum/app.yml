@@ -22,6 +22,7 @@ folders:
       to. FileBrowser Quantum can change and delete everything in it that the user of
       Homeyard can.
     data: true
+    standard: files
 environment:
   FILEBROWSER_ADMIN_PASSWORD:
     description: >-

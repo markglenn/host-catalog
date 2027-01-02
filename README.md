@@ -87,6 +87,7 @@ folders:
   * `path` and `description` are needed
   * `data: true`: the app keeps its own files there. It also needs a named volume for that path, which is used when no folder is picked. Users can pick a folder when installing the app, or let Homeyard move the files to one later
   * `read_only: true`: the app can't change what is in it
+  * `standard`: the folder of the user that Homeyard fills in when installing the app: `photos`, `movies`, `shows`, `music`, `documents`, or `files` for the one that has all of them. Without `data`, a path that ends with such a name doesn't need it. Leave it out when the app manages the files itself, such as Immich, as others shouldn't change those
 
 One without `data` is extra, and has no volume. Don't list databases, as those belong in a volume. And don't remove or move a path with `data` later, as those who picked a folder for it then can't update.
 

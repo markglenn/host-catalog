@@ -108,6 +108,10 @@ def check_manifest(app, path):
         yield f"files that nothing uses: {', '.join(sorted(extra))}"
 
 
+# Those that Homeyard makes for the user, and "files" for the folder that they are in
+STANDARD_FOLDERS = ["files", "photos", "movies", "shows", "music", "documents"]
+
+
 def check_folders(folders, server):
     """The folders that users can pick, which the volume in the Compose file is for until then."""
     if not isinstance(folders, list):
@@ -130,11 +134,13 @@ def check_folders(folders, server):
         seen.add(path)
         if not isinstance(folder.get("description"), str):
             yield f"the folder {path} needs a description"
-        if unknown := folder.keys() - {"path", "description", "data", "read_only"}:
+        if unknown := folder.keys() - {"path", "description", "data", "read_only", "standard"}:
             yield f"the folder {path} has unknown: {', '.join(sorted(unknown))}"
         for key in ["data", "read_only"]:
             if not isinstance(folder.get(key, False), bool):
                 yield f"{key} of the folder {path} must be true or false"
+        if "standard" in folder and folder["standard"] not in STANDARD_FOLDERS:
+            yield f"standard of the folder {path} must be one of: {', '.join(STANDARD_FOLDERS)}"
         if folder.get("data") and folder.get("read_only"):
             yield f"the folder {path} can't be read_only, as the app keeps its data there"
         # Without data, picking a folder later would leave files behind in the volume
