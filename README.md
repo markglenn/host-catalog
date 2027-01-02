@@ -25,7 +25,7 @@ Needed for every app:
   * `changes_url`: its release notes
   * `logo`: the address of the project's own icon, for the store. Take a square one that is clear on a light tile, from its repository at the tag of a version. The label `host.logo` of `server` has the same address, for the home screen. Gitea, Immich and Uptime Kuma have none, as Host draws those
   * `port`: the one to open it on, from 1024 to 65535. The next free one is used when it is taken
-  * `screenshots`: a list with the `file`, and a `text` that says what it shows. They are `.webp` files of 1280 by 800. Make them yourself with made-up content
+  * `screenshots`: a list with the `file`, and a `text` that says what it shows. They are `.webp` files of 1280 by 800. Make them yourself with made-up content, or with works that are in the public domain or have a license that allows it, such as the films of the Blender Foundation. List those in a `CREDITS.md` in the same folder, with their makers, sources and licenses
 
 Optional:
 

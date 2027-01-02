@@ -103,7 +103,7 @@ def check_manifest(app, path):
         if webp_size(file.read_bytes()) != (1280, 800):
             yield f"{file.name} must be 1280 by 800"
 
-    listed = {"app.yml", "docker-compose.yml"} | {s.get("file") for s in screenshots}
+    listed = {"app.yml", "docker-compose.yml", "CREDITS.md"} | {s.get("file") for s in screenshots}
     if extra := {file.name for file in path.iterdir()} - listed:
         yield f"files that nothing uses: {', '.join(sorted(extra))}"
 

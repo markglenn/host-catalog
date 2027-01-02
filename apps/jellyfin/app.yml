@@ -21,9 +21,9 @@ gpu: >-
   Transcoding. Choose Intel QuickSync for Intel, VAAPI for AMD, or NVENC for NVIDIA. Before
   you turn it off here, do that in Jellyfin too, as it otherwise can't convert videos.
 folders:
-  - {path: /media/movies, description: Your films, read_only: true}
-  - {path: /media/shows, description: "Your series, with a folder for each", read_only: true}
-  - {path: /media/music, description: Your music, read_only: true}
+  - {path: /media/movies, description: Your films}
+  - {path: /media/shows, description: "Your series, with a folder for each"}
+  - {path: /media/music, description: Your music}
 screenshots:
-  - {file: home.webp, text: "Two films to continue watching, and the covers of six films that were added"}
-  - {file: film.webp, text: "A film with its description, length and genres"}
+  - {file: library.webp, text: "Two films to continue watching, and the posters of films that were added, such as Big Buck Bunny"}
+  - {file: sintel.webp, text: "The film Sintel with its poster, description, length and genres"}
